@@ -1,0 +1,20 @@
+{
+    "name": "etailors/mautic-branding",
+    "description": "Branding/Whitelabel settings for Mautic (admin + login UI)",
+    "type": "mautic-plugin",
+    "license": "GPL-3.0-or-later",
+    "keywords": [
+        "mautic",
+        "plugin",
+        "branding",
+        "whitelabel"
+    ],
+    "extra": {
+        "install-directory-name": "MauticBrandingBundle"
+    },
+    "minimum-stability": "dev",
+    "require": {
+        "php": ">=8.0.0",
+        "mautic/core-lib": "^5.0"
+    }
+}
