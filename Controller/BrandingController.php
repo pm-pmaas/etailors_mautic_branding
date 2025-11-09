@@ -139,6 +139,12 @@ class BrandingController extends CommonController
             $config['sidebar_logo_bg']     = trim((string) $input->get('sidebar_logo_bg', $config['sidebar_logo_bg'] ?? ''));
             $config['sidebar_bg']          = trim((string) $input->get('sidebar_bg', $config['sidebar_bg'] ?? ''));
             $config['submenu_bg']          = trim((string) $input->get('submenu_bg', $config['submenu_bg'] ?? ''));
+            $config['submenu_hover_bg']    = trim((string) $input->get('submenu_hover_bg', $config['submenu_hover_bg'] ?? ''));
+            // Submenu-specific link colors (override sidebar link colors within submenu only)
+            $config['submenu_link_color']  = trim((string) $input->get('submenu_link_color', $config['submenu_link_color'] ?? ''));
+            $config['submenu_link_hover']  = trim((string) $input->get('submenu_link_hover', $config['submenu_link_hover'] ?? ''));
+            $config['submenu_link_active'] = trim((string) $input->get('submenu_link_active', $config['submenu_link_active'] ?? ''));
+
             $config['link_text_color']     = trim((string) $input->get('link_text_color', $config['link_text_color'] ?? ''));
             $config['link_hover_color']    = trim((string) $input->get('link_hover_color', $config['link_hover_color'] ?? ''));
             $config['link_active_color']   = trim((string) $input->get('link_active_color', $config['link_active_color'] ?? ''));
@@ -147,21 +153,21 @@ class BrandingController extends CommonController
             $config['submenu_bullet_shadow'] = trim((string) $input->get('submenu_bullet_shadow', $config['submenu_bullet_shadow'] ?? ''));
             $config['provider_left']       = (string) $input->get('provider_left', $config['provider_left'] ?? '');
 
-            // Normalize color defaults: do not persist default values to avoid unintended global theming when only login settings are set
-            $defaults = [
+            // Top navbar dropdown (submenu) colors
+            $config['topmenu_bg']            = trim((string) $input->get('topmenu_bg', $config['topmenu_bg'] ?? ''));
+            $config['topmenu_hover_bg']      = trim((string) $input->get('topmenu_hover_bg', $config['topmenu_hover_bg'] ?? ''));
+            $config['topmenu_link_color']    = trim((string) $input->get('topmenu_link_color', $config['topmenu_link_color'] ?? ''));
+            $config['topmenu_link_hover']    = trim((string) $input->get('topmenu_link_hover', $config['topmenu_link_hover'] ?? ''));
+            $config['topmenu_link_active']   = trim((string) $input->get('topmenu_link_active', $config['topmenu_link_active'] ?? ''));
+            $config['topmenu_notification_text'] = trim((string) $input->get('topmenu_notification_text', $config['topmenu_notification_text'] ?? ''));
+
+            // Normalize primary defaults only: keep sidebar-specific values even if they equal theme defaults.
+            // This prevents stripping user choices like #111214 for sidebar background.
+            $primaryDefaults = [
                 'primary_color' => '#3b82f6',
                 'primary_hover' => '#1d4ed8',
-                'sidebar_logo_bg' => '#141414',
-                'sidebar_bg' => '#111214',
-                'submenu_bg' => '#0d0d0d',
-                'link_text_color' => '#cbd5e1',
-                'link_hover_color' => '#ffffff',
-                'link_active_color' => '#ffffff',
-                'divider_color' => '#222',
-                'submenu_bullet_bg' => '#3b82f6',
-                'submenu_bullet_shadow' => '#0b1220',
             ];
-            foreach ($defaults as $k => $def) {
+            foreach ($primaryDefaults as $k => $def) {
                 if (isset($config[$k]) && strtolower((string)$config[$k]) === strtolower($def)) {
                     $config[$k] = '';
                 }
@@ -182,6 +188,12 @@ class BrandingController extends CommonController
                 $config['sidebar_logo_url'] = $sidebarLogo;
             } elseif ($sf instanceof UploadedFile) {
                 $this->addFlash('warning', 'Sidebar logo upload failed or file type not allowed.');
+            } else {
+                // No new file uploaded: keep existing value if provided via hidden field
+                $existingSidebarLogo = trim((string) $input->get('sidebar_logo_url_current', ''));
+                if ($existingSidebarLogo !== '') {
+                    $config['sidebar_logo_url'] = $existingSidebarLogo;
+                }
             }
             $lf = $files->get('login_logo_file');
             $loginLogo = $this->moveUpload($lf, 'login_logo', $basePath);
